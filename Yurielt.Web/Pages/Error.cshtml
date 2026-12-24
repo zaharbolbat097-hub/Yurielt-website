@@ -1,0 +1,20 @@
+@page
+@{
+    ViewData["NoIndex"] = true;
+    ViewData["Title"] = "Страница недоступна";
+    var status = ViewContext.HttpContext.Response.StatusCode;
+    var missing = status == 404;
+}
+<section class="journal-page journal-error shell">
+    <div class="error-folio">
+        <p class="error-code" aria-hidden="true">@(status >= 400 ? status.ToString() : "—")</p>
+        <div>
+            <h1>@(missing ? "Страница не найдена" : "Не удалось открыть страницу")</h1>
+            <p>@(missing ? "Проверьте адрес или продолжите поиск недвижимости в каталоге." : "Попробуйте ещё раз через несколько минут.")</p>
+            <div class="error-links">
+                <a asp-page="/Catalog" class="button">Открыть каталог <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                <a asp-page="/Index" class="journal-link">На главную <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            </div>
+        </div>
+    </div>
+</section>

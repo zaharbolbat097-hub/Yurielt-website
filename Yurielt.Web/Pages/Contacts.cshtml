@@ -1,0 +1,35 @@
+@page "/contacts"
+@inject AgencyDb Agency
+@{
+    ViewData["Title"] = "Контакты";
+    ViewData["Description"] = "Адреса офисов агентства «Юриэлт» в Гродно, рабочие телефоны и ссылки на карту.";
+    var offices = Agency.Offices.OrderBy(x => x.Id).ToList();
+}
+<section class="journal-page office-journal shell">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" /><span aria-current="page">Контакты</span></nav>
+    <div class="city-directory">
+        <div class="city-intro">
+            <header><p class="journal-locator"><partial name="_Icon" model="@("map-pin")" /> Гродно</p><h1>Контакты</h1></header>
+            <figure class="city-window"><partial name="_GrodnoPhoto" model='("(max-width: 680px) 90vw, 480px", "eager")' /></figure>
+        </div>
+        <div class="office-register">
+            @foreach (var office in offices)
+            {
+                <section class="office-entry" data-reveal>
+                    <h2>@office.Title</h2>
+                    <address>
+                        <p>@office.Address</p>
+                        @if (office.Phone.Length > 0) { <a href="@Display.PhoneHref(office.Phone)" class="office-number"><partial name="_Icon" model="@("phone")" /> @office.Phone</a> }
+                        @if (office.Email.Length > 0) { <a href="mailto:@office.Email" class="office-mail">@office.Email</a> }
+                    </address>
+                    <a class="journal-link" href="https://yandex.by/maps/?text=@Uri.EscapeDataString(office.Address)">Как добраться <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                </section>
+            }
+            @if (offices.Count == 0) { <p class="office-entry">Оставьте номер для связи с агентством.</p> }
+        </div>
+    </div>
+    <aside class="city-callback" aria-labelledby="contact-question">
+        <h2 id="contact-question">Заказать <em>обратный звонок</em></h2>
+        <a asp-page="/Index" asp-fragment="callback" class="button">Оставить номер <partial name="_Icon" model="@("arrow-up-right")" /></a>
+    </aside>
+</section>

@@ -1,0 +1,44 @@
+@model Listing
+@{
+    var photos = Model.Photos.OrderBy(p => p.Position).ThenBy(p => p.Id).ToArray();
+    var address = string.IsNullOrWhiteSpace(Model.Address) ? Model.Settlement.Name : $"{Model.Settlement.Name}, {Model.Address}";
+}
+<article class="listing-card edition-card" data-property-id="@Model.Id">
+    <div class="listing-media" data-card-gallery="@string.Join(',', photos.Select(p => p.Key))">
+        <a class="listing-image" asp-page="/Object" asp-route-id="@Model.Id" data-object-link aria-label="Подробнее о недвижимости «@Model.Title»">
+            @if (photos.Length > 0)
+            {
+                <picture class="gallery-display">
+                    <source media="(max-width: 480px)" srcset="@PhotoPreviews.CardSources(photos[0].Key, baseDensity: 2)" />
+                    <img src="/photos/@photos[0].Key" srcset="@PhotoPreviews.CardSources(photos[0].Key)" alt="@Model.Title" width="840" height="600" loading="lazy" decoding="async" data-property-photo />
+                </picture>
+            }
+            else
+            {
+                <span class="missing-image"><partial name="_Icon" model="@("image-off")" /> Фото готовятся</span>
+            }
+        </a>
+        <span class="deal-label @(Model.Deal == Deal.Rent ? "deal-rent" : "")">@Display.DealName(Model.Deal)</span>
+        @if (photos.Length > 1)
+        {
+            <div class="card-photo-nav" data-card-controls hidden>
+                <button type="button" class="icon-button" data-previous aria-label="Предыдущая фотография объекта"><partial name="_Icon" model="@("chevron-left")" /></button>
+                <span data-photo-count aria-live="polite">1 / @photos.Length</span>
+                <button type="button" class="icon-button" data-next aria-label="Следующая фотография объекта"><partial name="_Icon" model="@("chevron-right")" /></button>
+            </div>
+        }
+    </div>
+    <div class="listing-body">
+        <div class="listing-topline"><span>@Display.Kind(Model.Kind)</span><strong class="price">@Display.Price(Model)</strong></div>
+        <h3><a asp-page="/Object" asp-route-id="@Model.Id" data-object-link>@Model.Title <partial name="_Icon" model="@("arrow-up-right")" /></a></h3>
+        <p class="listing-address"><partial name="_Icon" model="@("map-pin")" /> <span>@address</span></p>
+        @if (Model.Area.HasValue || Model.Rooms.HasValue || Model.Floor.Length > 0)
+        {
+            <ul class="listing-specs" aria-label="Характеристики">
+                @if (Model.Area is { } area) { <li>@area.ToString("0.#") м²</li> }
+                @if (Model.Rooms is { } rooms) { <li>@rooms комн.</li> }
+                @if (Model.Floor.Length > 0) { <li>@(Model.Floor.Contains("этаж", StringComparison.OrdinalIgnoreCase) ? Model.Floor : $"Этаж {Model.Floor}")</li> }
+            </ul>
+        }
+    </div>
+</article>

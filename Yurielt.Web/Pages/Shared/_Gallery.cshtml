@@ -1,0 +1,58 @@
+@model Listing
+@{
+    var photos = Model.Photos.OrderBy(p => p.Position).ThenBy(p => p.Id).ToArray();
+    var initial = int.TryParse(Context.Request.Query["photo"], out var selected) && selected >= 1 && selected <= photos.Length ? selected - 1 : 0;
+}
+@if (photos.Length == 0)
+{
+    <div class="gallery-empty missing-image"><partial name="_Icon" model="@("image-off")" /> Фотографии готовятся</div>
+}
+else
+{
+    <div class="gallery property-gallery" data-gallery>
+        <div class="gallery-stage">
+            <a class="gallery-main" data-gallery-main href="/photos/@photos[initial].Key" aria-label="Открыть фотографию на весь экран">
+                <picture class="gallery-display">
+                    <source media="(max-width: 480px)" srcset="@PhotoPreviews.CardSources(photos[initial].Key, baseDensity: 2)" />
+                    <source media="(max-width: 760px)" srcset="@PhotoPreviews.CardSources(photos[initial].Key)" />
+                    <img width="1120" height="760" src="/photos/@photos[initial].Key" srcset="/photos/@(photos[initial].Key)?size=large" alt="@Model.Title" fetchpriority="high" style="view-transition-name: property-shot-@Model.Id" data-property-photo />
+                </picture>
+                <span class="gallery-expand"><partial name="_Icon" model="@("maximize")" /> <span>На весь экран</span></span>
+            </a>
+            @if (photos.Length > 1)
+            {
+                <div class="gallery-nav" data-gallery-controls hidden>
+                    <button class="icon-button" type="button" aria-label="Предыдущая фотография" data-gallery-previous><partial name="_Icon" model="@("chevron-left")" /></button>
+                    <span data-gallery-count aria-live="polite">@(initial + 1) / @photos.Length</span>
+                    <button class="icon-button" type="button" aria-label="Следующая фотография" data-gallery-next><partial name="_Icon" model="@("chevron-right")" /></button>
+                </div>
+            }
+        </div>
+        <div class="gallery-photos @(photos.Length == 1 ? "single-photo" : "")" aria-label="Фотографии объекта">
+            @for (var index = 0; index < photos.Length; index++)
+            {
+                <a data-gallery-photo href="/photos/@photos[index].Key" aria-label="Фото @(index + 1)" aria-current="@(index == initial ? "true" : null)">
+                    <img src="/photos/@(photos[index].Key)?size=thumb" alt="" width="144" height="108" loading="lazy" decoding="async" />
+                </a>
+            }
+        </div>
+        <dialog class="lightbox" data-lightbox aria-label="Фотографии объекта">
+            <div class="lightbox-bar">
+                <p>@Model.Title</p>
+                <span data-gallery-count aria-live="polite">@(initial + 1) / @photos.Length</span>
+                <form method="dialog"><button class="icon-button" aria-label="Закрыть галерею" autofocus><partial name="_Icon" model="@("x")" /></button></form>
+            </div>
+            <div class="lightbox-stage">
+                @if (photos.Length > 1)
+                {
+                    <button class="icon-button lightbox-prev" type="button" aria-label="Предыдущая фотография" data-gallery-previous><partial name="_Icon" model="@("chevron-left")" /></button>
+                }
+                <img data-lightbox-image alt="@Model.Title" />
+                @if (photos.Length > 1)
+                {
+                    <button class="icon-button lightbox-next" type="button" aria-label="Следующая фотография" data-gallery-next><partial name="_Icon" model="@("chevron-right")" /></button>
+                }
+            </div>
+        </dialog>
+    </div>
+}

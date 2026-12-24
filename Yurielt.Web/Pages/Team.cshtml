@@ -1,0 +1,34 @@
+@page "/team"
+@inject AgencyDb Agency
+@{
+    ViewData["Title"] = "Команда";
+    ViewData["Description"] = "Специалисты агентства недвижимости «Юриэлт» в Гродно. Профили агентов, специализации и рабочие контакты.";
+    var agents = Agency.Agents.Where(x => x.Published).InTeamOrder().ToList();
+}
+<section class="journal-page team-journal shell">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" /><span aria-current="page">Команда</span></nav>
+    @if (agents.Count == 0)
+    {
+        <div class="team-spread">
+            <div class="team-letter">
+                <p class="journal-locator">Юриэлт · Гродно</p>
+                <h1>Команда<br /><em>агентства</em></h1>
+                <div class="team-note">
+                    <p>Профили специалистов пока готовятся. Позвоните в удобный для вас офис, и мы подберём агента под вашу задачу.</p>
+                    <a asp-page="/Contacts" class="journal-link">Связаться с офисом <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                </div>
+            </div>
+        <div class="team-scene journal-frame"><partial name="_CategoryPhoto" model='("commercial", "(max-width: 680px) 90vw, 64vw", "high")' /></div>
+        </div>
+    }
+    else
+    {
+        <header class="journal-title team-title">
+            <h1>Команда <em>агентства</em></h1>
+            <p>Выберите специалиста, чтобы посмотреть его объекты и рабочие контакты.</p>
+        </header>
+        <div class="agent-grid people-directory" data-stagger>
+            @foreach (var agent in agents) { <partial name="_AgentCard" model="agent" /> }
+        </div>
+    }
+</section>

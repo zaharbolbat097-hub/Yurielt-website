@@ -1,0 +1,13 @@
+@model (string Name, string Sizes, string Priority)
+@{
+    var small = Url.Editorial($"{Model.Name}-small.avif");
+    var medium = Url.Editorial($"{Model.Name}-medium.avif");
+    var large = Url.Editorial($"{Model.Name}.avif");
+    var fallback = Url.Editorial($"{Model.Name}.webp");
+}
+<picture>
+    <source type="image/avif" srcset="@small 510w, @medium 756w, @large 1080w" sizes="@Model.Sizes" />
+    <img src="@fallback" srcset="@Url.Editorial($"{Model.Name}-small.webp") 510w, @fallback 1080w"
+         sizes="@Model.Sizes" width="1080" height="720" alt="" decoding="async"
+         loading="@(Model.Priority == "low" ? "lazy" : "eager")" fetchpriority="@Model.Priority" />
+</picture>

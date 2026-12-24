@@ -1,0 +1,66 @@
+@{
+    var route = ViewContext.RouteData.Values["page"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true && route != "/Admin/Login";
+    var sections = new[] {
+        (Path: "/Admin/Index", Child: "/Admin/Listing", Label: "Объекты", Short: "Объекты", Icon: "layout-grid"),
+        (Path: "/Admin/Inquiries", Child: "/Admin/Inquiry", Label: "Заявки", Short: "Заявки", Icon: "inbox"),
+        (Path: "/Admin/Agency", Child: "/Admin/Agent", Label: "Сотрудники и офисы", Short: "Команда", Icon: "users-round"),
+        (Path: "/Admin/Content", Child: "", Label: "Тексты сайта", Short: "Тексты", Icon: "file-text")
+    };
+    var section = sections.FirstOrDefault(x => x.Path == route || x.Child == route);
+    var account = User.Identity?.Name ?? "";
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] — Юриэлт</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <script defer src="~/js/admin.js" asp-append-version="true"></script>
+</head>
+<body class="admin">
+<a class="skip" href="#admin-main">К содержанию</a>
+@if (signedIn)
+{
+    <div class="workspace">
+        <aside class="workspace-sidebar">
+            <div class="rail-brand"><a asp-page="/Admin/Index" aria-label="Юриэлт — менеджер сайта"><img src="~/images/yurielt.svg" width="154" height="27" alt="Юриэлт" /></a></div>
+            <nav class="workspace-nav" aria-label="Управление сайтом">
+                @foreach (var entry in sections)
+                {
+                    <a asp-page="@entry.Path" aria-current="@(section.Path == entry.Path ? "page" : null)"><partial name="_Icon" model="entry.Icon" /><span class="nav-full">@entry.Label</span><span class="nav-short">@entry.Short</span></a>
+                }
+            </nav>
+            <a asp-page="/Index" class="rail-site"><span>Открыть сайт</span><partial name="_Icon" model="@("arrow-up-right")" /></a>
+        </aside>
+        <div class="workspace-content">
+            <header class="workspace-toolbar">
+                <div class="workspace-path"><span>Менеджер сайта</span><partial name="_Icon" model="@("chevron-right")" /><strong>@(section.Label)</strong></div>
+                <div class="workspace-account">
+                    <span class="account-name"><i aria-hidden="true">@account.FirstOrDefault()</i> @account</span>
+                    <form method="post" asp-page="/Admin/Login" asp-page-handler="Logout"><button class="logout-button" type="submit" aria-label="Выйти"><partial name="_Icon" model="@("log-out")" /><span>Выйти</span></button></form>
+                </div>
+            </header>
+            <main class="workspace-main" id="admin-main">@RenderBody()</main>
+        </div>
+    </div>
+}
+else
+{
+    <div class="signin-layout">
+        <aside class="signin-art">
+            <img class="signin-photo" src="@Url.Editorial("commercial.webp")" alt="" width="1080" height="720" />
+            <a class="signin-brand" asp-page="/Index" aria-label="Юриэлт — главная"><img src="~/images/yurielt.svg" width="154" height="27" alt="Юриэлт" /></a>
+        </aside>
+        <main id="admin-main" class="signin-main">
+            <a class="text-link signin-return" asp-page="/Index"><partial name="_Icon" model="@("arrow-left")" /> Вернуться на сайт</a>
+            @RenderBody()
+        </main>
+    </div>
+}
+</body>
+</html>

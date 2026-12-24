@@ -1,0 +1,63 @@
+@page "/admin/agency"
+@model Yurielt.Web.Pages.Admin.AgencyModel
+@{ ViewData["Title"] = "Сотрудники и офисы"; }
+<div class="section-top">
+    <div class="page-heading"><h1>Сотрудники и офисы</h1><p>Профили специалистов и адреса агентства.</p></div>
+    <a class="button" asp-page="/Admin/Agent"><partial name="_Icon" model="@("plus")" /> Добавить сотрудника</a>
+</div>
+@if (TempData["Message"] is string message) { <p class="notice" role="status">@message</p> }
+@if (TempData["Error"] is string error) { <p class="validation" role="alert">@error</p> }
+<section class="workspace-results" aria-labelledby="staff-title" data-filter-zone>
+    <header class="table-controls"><h2 id="staff-title">Сотрудники <span class="count-label">@Model.Agents.Count</span></h2>
+    @if (Model.Agents.Count > 0) { <partial name="_TableSearch" model="@("Найти сотрудника")" /> }</header>
+    @if (Model.Agents.Count == 0)
+    {
+        <div class="empty admin-empty"><span class="empty-icon"><partial name="_Icon" model="@("users-round")" /></span><div><h3>Сотрудников пока нет</h3><p>Добавьте профиль, чтобы назначать специалиста на объекты.</p></div></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table" role="table"><thead><tr><th scope="col">Имя</th><th scope="col">Должность</th><th scope="col">На сайте</th><th scope="col" aria-label="Действия"></th></tr></thead><tbody>
+            @foreach (var agent in Model.Agents)
+            {
+                <tr data-filter-row>
+                    <td><strong>@agent.Name</strong><span class="table-secondary">@agent.Specialty</span></td>
+                    <td data-label="Должность">@agent.Role</td>
+                    <td data-label="На сайте"><span class="status-chip @(agent.Published ? "status-live" : "")">@(agent.Published ? "Опубликован" : "Черновик")</span></td>
+                    <td class="table-action"><a asp-page="/Admin/Agent" asp-route-id="@agent.Id" aria-label="Редактировать профиль @agent.Name">Редактировать <partial name="_Icon" model="@("chevron-right")" /></a></td>
+                </tr>
+            }
+            </tbody></table>
+        </div>
+        <p data-filter-note hidden class="filter-note" role="status"></p>
+    }
+</section>
+<section class="detail-block">
+    <div class="section-top"><h2>Офисы <span class="count-label">@Model.Offices.Count</span></h2></div>
+    <div class="info-grid">
+        @foreach (var office in Model.Offices)
+        {
+            <form method="post" asp-page-handler="Office" class="panel form-stack">
+                <h3><partial name="_Icon" model="@("map-pin")" /> @office.Title</h3>
+                <input type="hidden" name="id" value="@office.Id" />
+                <label>Название <input name="name" value="@office.Title" maxlength="90" required /></label>
+                <label>Адрес <input name="address" value="@office.Address" maxlength="150" required /></label>
+                <div class="field-grid">
+                    <label>Телефон <input type="tel" name="phone" value="@office.Phone" maxlength="32" required /></label>
+                    <label>Почта <input type="email" name="email" value="@office.Email" maxlength="120" /></label>
+                </div>
+                <button type="submit" class="button secondary">Сохранить офис</button>
+            </form>
+        }
+    </div>
+</section>
+<section class="detail-block panel">
+    <h2>Новый населённый пункт</h2>
+    <form method="post" asp-page-handler="Settlement" class="inline-form settlement-add">
+        <label>Название <input name="name" maxlength="70" required /></label>
+        <label>Район Гродненской области <select name="district" required>
+            @foreach (var district in Yurielt.Web.Pages.Admin.AgencyModel.Districts) { <option value="@district">@district</option> }
+        </select></label>
+        <button type="submit" class="button secondary">Добавить</button>
+    </form>
+</section>

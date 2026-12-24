@@ -1,0 +1,48 @@
+@page "/about"
+@inject AgencyDb Agency
+@{
+    ViewData["Title"] = "Об агентстве";
+    ViewData["Description"] = "Юриэлт помогает с покупкой, продажей и арендой недвижимости в Гродно и Гродненской области.";
+    var content = await Agency.ReadSiteContentAsync(ViewContext.HttpContext.RequestAborted);
+}
+<div class="journal-page">
+    <div class="shell">
+        <nav class="crumbs" aria-label="Хлебные крошки"><a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" /><span aria-current="page">Об агентстве</span></nav>
+        <header class="journal-title about-title">
+            <h1>@content.AboutHeading</h1>
+            <p class="journal-locator"><partial name="_Icon" model="@("map-pin")" /> Гродно и область</p>
+        </header>
+        <figure class="river-spread">
+            <div class="journal-frame">
+                <img src="@Url.Editorial("neman-archive-wide.webp")" width="2048" height="870" fetchpriority="high"
+                     srcset="@Url.Editorial("neman-archive-small.webp") 984w, @Url.Editorial("neman-archive-wide.webp") 2048w, @Url.Editorial("neman-archive-hd.webp") 3200w"
+                     sizes="(max-width: 700px) 140vw, (max-width: 1650px) 92vw, 1512px"
+                     alt="Старый мост, драматический театр и исторический центр Гродно с левого берега Немана" />
+            </div>
+            <figcaption><span>Гродно, берег Немана · 2007</span><span class="photo-credit">Фото с обработкой · <a href="https://commons.wikimedia.org/wiki/File:Hrodna_center.jpg">Petro Vlasenko</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption>
+        </figure>
+        <div class="agency-intro" data-reveal>
+            <a asp-page="/Team" class="journal-link">Наша команда <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            <p class="preserve-lines">@content.AboutText</p>
+        </div>
+    </div>
+    <section class="service-directory" aria-labelledby="agency-services">
+        <div class="shell directory-inner">
+            <h2 id="agency-services">Чем мы<br /><em>поможем</em></h2>
+            <div class="service-rows">
+                <details open>
+                    <summary>Подбор и покупка <span aria-hidden="true"></span></summary>
+                    <div class="service-answer"><p>Обсудим ваши пожелания к дому или квартире, подберём объекты и договоримся о просмотре.</p><a asp-page="/Catalog" asp-route-mode="sale" class="journal-link">Перейти к объектам <partial name="_Icon" model="@("arrow-up-right")" /></a></div>
+                </details>
+                <details>
+                    <summary>Продажа и аренда <span aria-hidden="true"></span></summary>
+                    <div class="service-answer"><p>Поможем определить стоимость, подготовить объявление и показать объект покупателям или арендаторам.</p><a asp-page="/Inquiry" class="journal-link">Продать или сдать объект <partial name="_Icon" model="@("arrow-up-right")" /></a></div>
+                </details>
+                <details>
+                    <summary>Сопровождение сделки <span aria-hidden="true"></span></summary>
+                    <div class="service-answer"><p>Разберём этапы сделки, согласуем условия и поможем с подготовкой документов.</p><a asp-page="/Contacts" class="journal-link">Связаться с офисом <partial name="_Icon" model="@("arrow-up-right")" /></a></div>
+                </details>
+            </div>
+        </div>
+    </section>
+</div>

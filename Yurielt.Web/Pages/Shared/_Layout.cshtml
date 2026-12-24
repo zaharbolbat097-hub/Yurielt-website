@@ -1,0 +1,93 @@
+@inject AgencyDb Agency
+@{
+    var offices = Agency.Offices.OrderBy(x => x.Id).ToList();
+    var currentPage = ViewContext.RouteData.Values["page"] as string;
+    var hasCollection = currentPage is "/Index" or "/Catalog" or "/Object" or "/Agent";
+    var hasAgency = currentPage is not ("/Index" or "/Catalog" or "/Object") || ViewData["ShowsTeamCards"] is true;
+    var heading = ViewData["Title"] as string;
+    var title = heading is not null ? $"{heading} — Юриэлт" : "Юриэлт — недвижимость в Гродно и области";
+    var description = ViewData["Description"] as string ??
+        "Агентство недвижимости «Юриэлт» в Гродно. Покупка, аренда и продажа недвижимости в Гродно и Гродненской области.";
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="@description" />
+    <meta property="og:title" content="@title" />
+    <meta property="og:description" content="@description" />
+    @if (ViewData["NoIndex"] is true) { <meta name="robots" content="noindex, nofollow" /> }
+    <title>@title</title>
+    <link rel="icon" href="~/favicon.ico" />
+    @if (currentPage == "/Index")
+    {
+        <link rel="preload" href="~/fonts/cormorant-regular-core.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    }
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (hasCollection) { <link rel="stylesheet" href="~/css/collection.css" asp-append-version="true" /> }
+    @if (hasAgency) { <link rel="stylesheet" href="~/css/agency.css" asp-append-version="true" /> }
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @if (hasCollection) { <script src="~/js/collection.js" asp-append-version="true" defer></script> }
+</head>
+<body class="public-site">
+<a class="skip" href="#main">К содержанию</a>
+<header class="site-header" data-menu>
+    <div class="shell header-inner">
+        <a class="brand" asp-page="/Index" aria-label="Юриэлт — агентство недвижимости, главная">
+            <img src="~/images/yurielt.svg" width="154" height="27" alt="Юриэлт" />
+            <span>Агентство<br />недвижимости</span>
+        </a>
+        <button type="button" class="menu-toggle icon-button" data-menu-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Открыть меню" hidden>
+            <span data-menu-open><partial name="_Icon" model="@("menu")" /></span>
+            <span data-menu-close hidden><partial name="_Icon" model="@("x")" /></span>
+        </button>
+        <nav class="main-nav" id="primary-nav" aria-label="Основное меню">
+            <a asp-page="/Catalog" aria-current="@(currentPage is "/Catalog" or "/Object" ? "page" : null)">Недвижимость</a>
+            <a asp-page="/Team" aria-current="@(currentPage is "/Team" or "/Agent" ? "page" : null)">Команда</a>
+            <a asp-page="/About" aria-current="@(currentPage == "/About" ? "page" : null)">Об агентстве</a>
+            <a asp-page="/Contacts" aria-current="@(currentPage == "/Contacts" ? "page" : null)">Контакты</a>
+        </nav>
+        <a class="header-contact" asp-page="/Index" asp-fragment="callback">Связаться <span><partial name="_Icon" model="@("arrow-up-right")" /></span></a>
+    </div>
+</header>
+<main id="main">@RenderBody()</main>
+<footer class="site-footer">
+    <div class="shell">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a asp-page="/Index" aria-label="Юриэлт — главная"><img src="~/images/yurielt.svg" width="182" height="32" alt="Юриэлт" /></a>
+                <p>Агентство недвижимости<br />в Гродно и области</p>
+            </div>
+            @if (offices.Count > 0)
+            {
+                <div class="footer-offices">
+                    <h2 class="eyebrow">Офисы в Гродно</h2>
+                    <ul>
+                        @foreach (var office in offices)
+                        {
+                            <li>
+                                <span>@office.Address</span>
+                                <a href="@Display.PhoneHref(office.Phone)">@office.Phone</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            <nav class="footer-nav" aria-label="Ссылки подвала">
+                <a asp-page="/Catalog" asp-route-mode="sale">Купить</a>
+                <a asp-page="/Catalog" asp-route-mode="rent">Арендовать</a>
+                <a asp-page="/Contacts">Контакты</a>
+                <a href="https://www.instagram.com/yrielt.grodno/">Instagram <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            </nav>
+        </div>
+        <div class="footer-end">
+            <p>© @DateTime.Now.Year «Юриэлт» <span class="footer-credit">Фото Гродно с обработкой · <a href="https://commons.wikimedia.org/wiki/File:Grodno._View_of_the_Neman_River_and_the_historical_centre_of_the_city.jpg">Finestina</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></p>
+            <a href="#main" class="line-link">К началу <partial name="_Icon" model="@("arrow-up")" /></a>
+        </div>
+    </div>
+</footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

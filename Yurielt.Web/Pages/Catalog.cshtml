@@ -1,0 +1,77 @@
+@page "/catalog/{mode?}"
+@model CatalogModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Description"] = "Каталог «Юриэлт». Квартиры, дома и коммерческие помещения в Гродно и области. Выберите тип сделки, район и цену.";
+    var subject = Model.Search.Mode == "rent" ? "в аренду" : Model.Search.Mode == "sale" ? "в продаже" : "недвижимости";
+    var hasFilters = Model.Search.Min.HasValue || Model.Search.MaxArea.HasValue || Model.Search.Kind.HasValue || Model.Search.Place.HasValue || Model.Search.Max.HasValue || Model.Search.Rooms.HasValue || Model.Search.MinArea.HasValue;
+    var cover = Model.Search.Kind switch
+    {
+        PropertyKind.House => "houses",
+        PropertyKind.Commercial => "commercial",
+        _ => "apartments"
+    };
+}
+<section class="shell page-section collection-page">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" /><span aria-current="page">Каталог</span></nav>
+    <header class="collection-mast">
+        <div class="collection-heading">
+            <p class="eyebrow"><span class="collection-rule" aria-hidden="true"></span>Гродно и область</p>
+            <h1>@(Model.Search.Mode == "all" ? "Каталог" : "Недвижимость") <em>@subject</em></h1>
+        </div>
+        <div class="collection-image" aria-hidden="true"><partial name="_CategoryPhoto" model='(cover, "(max-width: 640px) 210px, 36vw", "auto")' /></div>
+    </header>
+    <partial name="_Search" model="Model.Search" />
+    @if (Model.Search.InvalidPrice || Model.Search.InvalidArea)
+    {
+        <div class="collection-empty" role="alert">
+            <div>
+                <h3>Проверьте границы поиска</h3>
+                @if (Model.Search.InvalidPrice) { <p>Минимальная цена выше максимальной. Исправьте сумму в одном из полей.</p> }
+                @if (Model.Search.InvalidArea) { <p>Минимальная площадь больше максимальной. Исправьте площадь в одном из полей.</p> }
+            </div>
+            <a asp-page="/Catalog" asp-route-mode="@Model.Search.Mode" class="line-link">Сбросить фильтры</a>
+        </div>
+    }
+    else
+    {
+    <div class="section-top result-line"><h2>Предложения</h2><span class="result-count">Найдено @Model.Total</span></div>
+    @if (Model.Listings.Count == 0)
+    {
+        <div class="collection-empty">
+            <div class="collection-empty-icon" aria-hidden="true"><partial name="_Icon" model="@("search")" /></div>
+            <div>
+                <h3>Подходящих объектов пока нет</h3>
+                <p>@(hasFilters ? "Измените параметры поиска или поручите подбор нашему агенту." : "Оставьте запрос. Агент уточнит ваши пожелания и предложит варианты, когда они появятся.")</p>
+            </div>
+            <div class="collection-empty-actions">
+                <a asp-page="/Index" asp-fragment="callback" class="button">Запросить подбор <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                @if (hasFilters)
+                {
+                    <a asp-page="/Catalog" asp-route-mode="@Model.Search.Mode" class="line-link">Очистить фильтры</a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="listing-grid collection-results" data-stagger>
+            @foreach (var listing in Model.Listings) { <partial name="_ListingCard" model="listing" /> }
+        </div>
+    }
+    @if (Model.LastPage > 1)
+    {
+        <nav class="pagination" aria-label="Страницы каталога">
+            @if (Model.CurrentPage > 1)
+            {
+                <a class="button secondary" asp-page="/Catalog" asp-all-route-data="@Model.PageLink(Model.CurrentPage - 1)"><partial name="_Icon" model="@("arrow-left")" /> Назад</a>
+            }
+            <span>@Model.CurrentPage из @Model.LastPage</span>
+            @if (Model.CurrentPage < Model.LastPage)
+            {
+                <a class="button secondary" asp-page="/Catalog" asp-all-route-data="@Model.PageLink(Model.CurrentPage + 1)">Дальше <partial name="_Icon" model="@("arrow-right")" /></a>
+            }
+        </nav>
+    }
+    }
+</section>

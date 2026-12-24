@@ -1,0 +1,36 @@
+@page "/inquiry"
+@using Microsoft.AspNetCore.RateLimiting
+@attribute [EnableRateLimiting("lead")]
+@model InquiryModel
+@{
+    ViewData["NoIndex"] = true;
+    ViewData["Title"] = Model.Sent ? "Заявка отправлена" : Model.ListingId.HasValue ? "Запись на просмотр" : "Продать или сдать объект";
+}
+<section class="journal-page request-journal shell">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" /><span aria-current="page">Заявка</span></nav>
+    <div class="request-spread">
+        <div class="request-paper">
+            @if (Model.Sent)
+            {
+                <div class="receipt-mark" aria-hidden="true"><partial name="_Icon" model="@("check")" /></div>
+                <h1>Заявка отправлена</h1>
+                <p>Специалист свяжется с вами по указанному телефону.</p>
+                <a asp-page="/Index" class="journal-link"><partial name="_Icon" model="@("arrow-left")" /> На главную</a>
+            }
+            else
+            {
+                <h1>@ViewData["Title"]</h1>
+                @if (Model.ListingTitle.Length > 0) { <p class="request-object">@Model.ListingTitle</p> }
+                <p>Оставьте контакты. Специалист перезвонит и уточнит детали.</p>
+                <form method="post" class="request-form" data-submit-state>
+                    <input type="hidden" asp-for="ListingId" />
+                    <div asp-validation-summary="ModelOnly" class="validation"></div>
+                    <partial name="_ContactFields" model="Model.Input" />
+                    <p class="quiet">Данные используются для обратного звонка по вашей заявке.</p>
+                    <button type="submit" class="button" data-pending-label="Отправляем…"><span>Оставить заявку</span> <partial name="_Icon" model="@("arrow-up-right")" /></button>
+                </form>
+            }
+        </div>
+        <div class="request-scene journal-frame"><partial name="_CategoryPhoto" model='("apartments", "(max-width: 680px) 90vw, 62vw", "auto")' /></div>
+    </div>
+</section>

@@ -1,0 +1,93 @@
+@page "/admin/object/{id:int?}"
+@model Yurielt.Web.Pages.Admin.ListingModel
+@{ ViewData["Title"] = Model.Id.HasValue ? "Редактирование объекта" : "Новый объект"; }
+<a asp-page="/Admin/Index" class="text-link admin-back"><partial name="_Icon" model="@("arrow-left")" /> Объекты</a>
+<div class="section-top">
+    <div class="page-heading"><h1>@ViewData["Title"]</h1><p>@(Model.Id.HasValue ? Model.Input.Title : "Укажите адрес, условия сделки и добавьте фотографии.")</p></div>
+    @if (Model.Id.HasValue) { <a asp-page="/Object" asp-route-id="@Model.Id" asp-route-preview="true" class="button secondary">Предпросмотр <partial name="_Icon" model="@("arrow-up-right")" /></a> }
+</div>
+<form method="post" enctype="multipart/form-data" class="editor-form">
+    <input type="hidden" asp-for="Input.Revision" />
+    <div asp-validation-summary="All" class="validation"></div>
+    <div class="editor-columns">
+        <div class="editor-column">
+            <section class="panel form-stack" aria-labelledby="listing-details">
+                <h2 id="listing-details"><partial name="_Icon" model="@("house")" /> Об объекте</h2>
+                <label asp-for="Input.Title">Название</label>
+                <input asp-for="Input.Title" maxlength="135" required />
+                <div class="field-grid">
+                    <label>Тип
+                        <select asp-for="Input.Kind">
+                            @foreach (var kind in Enum.GetValues<PropertyKind>()) { <option value="@kind">@Display.Kind(kind)</option> }
+                        </select>
+                    </label>
+                    <label>Населённый пункт
+                        <select asp-for="Input.SettlementId" required>
+                            <option value="">Выберите</option>
+                            @foreach (var place in Model.Settlements) { <option value="@place.Id">@place.Name — @place.District р-н</option> }
+                        </select>
+                    </label>
+                    <label>Улица и номер дома <input asp-for="Input.Address" maxlength="180" /></label>
+                    <label>Площадь, м² <input asp-for="Input.Area" inputmode="decimal" /></label>
+                    <label>Комнаты <input asp-for="Input.Rooms" min="1" max="30" /></label>
+                    <label>Этаж / этажность <input asp-for="Input.Floor" placeholder="3 / 5" maxlength="36" /></label>
+                </div>
+                <label asp-for="Input.Description">Описание</label>
+                <textarea asp-for="Input.Description" rows="7" maxlength="8000"></textarea>
+            </section>
+            <section class="panel form-stack" aria-labelledby="listing-photos">
+                <h2 id="listing-photos"><partial name="_Icon" model="@("layers")" /> Фотографии</h2>
+                @if (Model.Photos.Count > 0)
+                {
+                    <fieldset class="photo-controls">
+                        <legend>Загруженные фотографии</legend>
+                        <div class="photo-grid">
+                            @foreach (var photo in Model.Photos)
+                            {
+                                <div class="one-photo">
+                                    <img src="/photos/@(photo.Key)?size=thumb" alt="Фотография объекта" loading="lazy" decoding="async" width="180" height="120" />
+                                    <label><input name="coverId" type="radio" value="@photo.Id" checked="@(Model.Photos[0].Id == photo.Id)" /> Обложка</label>
+                                    <label><input name="removeIds" type="checkbox" value="@photo.Id" /> Убрать</label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+                <label for="files">Добавить фотографии</label>
+                <input data-file-preview="upload-preview" id="files" name="files" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+                <div id="upload-preview" class="upload-preview"></div>
+                <p class="quiet">JPEG, PNG или WebP. До 8 МБ на фото и до 10 фото за одно сохранение.</p>
+            </section>
+        </div>
+        <section class="panel form-stack editor-publish" aria-labelledby="listing-publish">
+            <h2 id="listing-publish"><partial name="_Icon" model="@("clipboard-check")" /> Публикация</h2>
+            <label>Сделка
+                <select asp-for="Input.Deal"><option value="Sale">Продажа</option><option value="Rent">Аренда</option></select>
+            </label>
+            <label>Цена в BYN <input asp-for="Input.Price" inputmode="decimal" placeholder="По запросу" /></label>
+            <label>Ответственный агент
+                <select asp-for="Input.AgentId">
+                    <option value="">Без назначения</option>
+                    @foreach (var agent in Model.Agents) { <option value="@agent.Id">@agent.Name</option> }
+                </select>
+            </label>
+            <label>Статус
+                <select asp-for="Input.Status">
+                    @foreach (var status in Enum.GetValues<ListingStatus>()) { <option value="@status">@Display.Status(status)</option> }
+                </select>
+            </label>
+            <button type="submit" class="button"><partial name="_Icon" model="@("check")" /> Сохранить</button>
+        </section>
+    </div>
+</form>
+@if (Model.Id.HasValue)
+{
+    <details class="delete-listing">
+        <summary>Удалить объявление</summary>
+        <p>Объект и его фотографии будут удалены из каталога и базы.</p>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id">
+            <input type="hidden" name="revision" value="@Model.Input.Revision" />
+            <button class="button secondary">Подтвердить удаление</button>
+        </form>
+    </details>
+}

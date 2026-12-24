@@ -1,0 +1,28 @@
+@page "/admin/agent/{id:int?}"
+@model Yurielt.Web.Pages.Admin.AgentModel
+@{ ViewData["Title"] = Model.Id.HasValue ? "Редактирование сотрудника" : "Новый сотрудник"; }
+<a asp-page="/Admin/Agency" class="text-link admin-back"><partial name="_Icon" model="@("arrow-left")" /> Сотрудники и офисы</a>
+<div class="page-heading"><h1>@ViewData["Title"]</h1><p>@(Model.Id.HasValue ? Model.Input.Name : "Заполните профиль специалиста для команды агентства.")</p></div>
+<form method="post" enctype="multipart/form-data" class="editor-form">
+    <div asp-validation-summary="All" class="validation"></div>
+    <div class="editor-columns">
+        <section class="panel form-stack" aria-labelledby="profile-details">
+            <h2 id="profile-details"><partial name="_Icon" model="@("user-round")" /> Данные сотрудника</h2>
+            <label>Имя и фамилия <input asp-for="Input.Name" required maxlength="100" /></label>
+            <div class="field-grid">
+                <label>Должность <input asp-for="Input.Role" maxlength="100" /></label>
+                <label>Специализация <input asp-for="Input.Specialty" maxlength="180" /></label>
+            </div>
+            <label>Рабочий телефон <input asp-for="Input.Phone" type="tel" maxlength="32" /></label>
+            <label>Опыт работы и биография <textarea asp-for="Input.Biography" rows="6" maxlength="4000"></textarea></label>
+        </section>
+        <section class="panel form-stack editor-publish" aria-labelledby="profile-publish">
+            <h2 id="profile-publish">Публикация</h2>
+            @if (Model.PhotoKey.Length > 0) { <img class="agent-thumb" src="/photos/@(Model.PhotoKey)?size=thumb" alt="Фото агента" width="160" height="180" /> }
+            <label>Фотография <input data-file-preview="profile-preview" name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            <div id="profile-preview" class="upload-preview"></div>
+            <label class="inline-check"><input asp-for="Input.Published" /> Опубликовать профиль на сайте</label>
+            <button type="submit" class="button"><partial name="_Icon" model="@("check")" /> Сохранить</button>
+        </section>
+    </div>
+</form>

@@ -1,0 +1,6 @@
+@model string
+@{
+    var initials = string.Concat(Model.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(word => System.Globalization.StringInfo.GetNextTextElement(word)));
+}
+<span class="agent-monogram" aria-hidden="true">@initials</span>

@@ -1,0 +1,26 @@
+@page "/admin/inquiries"
+@model Yurielt.Web.Pages.Admin.InquiriesModel
+@{ ViewData["Title"] = "Заявки"; }
+<div class="page-heading"><h1>Заявки</h1><p>Запись на просмотр и обращения собственников.</p></div>
+<section class="workspace-results" aria-labelledby="inbox-title" data-filter-zone>
+    <header class="table-controls">
+        <h2 id="inbox-title">Журнал обращений <span class="count-label">@Model.Items.Count</span></h2>
+        @if (Model.Items.Count > 0) { <partial name="_TableSearch" model="@("Найти заявку")" /> }
+    </header>
+    @if (Model.Items.Count == 0) { <div class="empty admin-empty"><span class="empty-icon"><partial name="_Icon" model="@("inbox")" /></span><h3>Заявок пока нет</h3></div> }
+    else
+    {
+        <div class="table-wrap"><table class="admin-table" role="table"><thead><tr><th scope="col">Заявка</th><th scope="col">Клиент</th><th scope="col">Получена</th><th scope="col">Статус</th><th scope="col">Telegram</th></tr></thead><tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr data-filter-row>
+                <td><a asp-page="/Admin/Inquiry" asp-route-id="@item.Id">№@item.Id @(item.Kind == InquiryKind.Viewing ? "Просмотр" : "Собственник")</a><span class="table-secondary">@item.ListingTitle</span></td>
+                <td data-label="Клиент">@item.Name</td><td data-label="Получена">@Display.Date(item.CreatedAt)</td>
+                <td data-label="Статус"><span class="status-chip @(item.Status == "Новая" ? "status-new" : item.Status == "В работе" ? "status-live" : "")">@item.Status</span></td>
+                <td data-label="Telegram">@Model.Label(item)</td>
+            </tr>
+        }
+        </tbody></table></div>
+        <p data-filter-note hidden class="filter-note" role="status"></p>
+    }
+</section>

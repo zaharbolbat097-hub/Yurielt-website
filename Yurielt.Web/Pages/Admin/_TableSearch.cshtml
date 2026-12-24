@@ -1,0 +1,6 @@
+@model string
+<div class="table-search" data-table-search hidden>
+    <label class="sr-only" for="entry-search">@Model</label>
+    <partial name="_Icon" model="@("search")" />
+    <input id="entry-search" type="search" placeholder="@Model" autocomplete="off" />
+</div>

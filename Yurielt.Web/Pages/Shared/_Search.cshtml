@@ -1,0 +1,62 @@
+@model SearchFilters
+<form class="search-panel property-search @(Model.Compact ? "search-compact" : "search-full")" method="get" action="/catalog" aria-label="Поиск недвижимости">
+    <div class="search-track">
+        <fieldset class="search-tabs">
+            <legend>Вид сделки</legend>
+            <div class="deal-choices">
+                @if (!Model.Compact)
+                {
+                    <label><input type="radio" name="mode" value="all" checked="@(Model.Mode == "all")" /><span>Все</span></label>
+                }
+                <label><input type="radio" name="mode" value="sale" checked="@(Model.Mode == "sale")" /><span>Купить</span></label>
+                <label><input type="radio" name="mode" value="rent" checked="@(Model.Mode == "rent")" /><span>Арендовать</span></label>
+            </div>
+        </fieldset>
+        <div class="search-fields">
+            <label class="search-field">Населённый пункт
+                <select name="place">
+                    <option value="">Вся область</option>
+                    @foreach (var place in Model.Places)
+                    {
+                        <option value="@place.Id" selected="@(place.Id == Model.Place)">@place.Name — @place.District р-н</option>
+                    }
+                </select>
+            </label>
+            <label class="search-field">Тип недвижимости
+                <select name="kind">
+                    <option value="">Любой тип</option>
+                    @foreach (var kind in Enum.GetValues<PropertyKind>())
+                    {
+                        <option value="@kind" selected="@(kind == Model.Kind)">@Display.Kind(kind)</option>
+                    }
+                </select>
+            </label>
+            <label class="search-field">Цена до, BYN
+                <input name="max" type="number" min="1" max="2000000000" inputmode="numeric" placeholder="Любая цена" value="@Model.Max" />
+            </label>
+            <button class="button search-submit" type="submit"><span>Найти объекты</span><partial name="_Icon" model="@("arrow-right")" /></button>
+        </div>
+    </div>
+    @if (!Model.Compact)
+    {
+        <div class="search-options">
+            <details class="filter-disclosure" open="@(Model.Min.HasValue || Model.MaxArea.HasValue || Model.Rooms.HasValue || Model.MinArea.HasValue)">
+                <summary><partial name="_Icon" model="@("sliders-horizontal")" /> Больше фильтров <partial name="_Icon" model="@("chevron-down")" /></summary>
+                <div class="filter-fields">
+                    <label>Цена от, BYN <input name="min" type="number" min="1" max="2000000000" inputmode="numeric" value="@Model.Min" /></label>
+                    <label>Комнат от <input name="rooms" type="number" min="1" max="30" inputmode="numeric" value="@Model.Rooms" /></label>
+                    <label>Площадь от, м² <input name="minArea" type="number" min="1" max="1000000" inputmode="numeric" value="@Model.MinArea" /></label>
+                    <label>Площадь до, м² <input name="maxArea" type="number" min="1" max="1000000" inputmode="numeric" value="@Model.MaxArea" /></label>
+                </div>
+            </details>
+            <label class="sort-field">Сортировка
+                <select name="sort">
+                    <option value="new" selected="@(Model.Sort == "new")">Сначала новые</option>
+                    <option value="cheap" selected="@(Model.Sort == "cheap")">Сначала дешевле</option>
+                    <option value="expensive" selected="@(Model.Sort == "expensive")">Сначала дороже</option>
+                </select>
+            </label>
+            <a asp-page="/Catalog" asp-route-mode="@Model.Mode" class="reset-filters">Сбросить</a>
+        </div>
+    }
+</form>

@@ -1,0 +1,19 @@
+@model Agent
+<article class="agent-card directory-person">
+    <a class="person-portrait" asp-page="/Agent" asp-route-id="@Model.Id" aria-label="Открыть профиль @Model.Name">
+        @if (Model.PhotoKey.Length > 0)
+        {
+            <img src="/photos/@Model.PhotoKey" srcset="@PhotoPreviews.CardSources(Model.PhotoKey)" alt="" loading="lazy" decoding="async" width="520" height="600" />
+        }
+        else
+        {
+            <partial name="_AgentInitials" model="Model.Name" />
+        }
+    </a>
+    <div class="person-caption">
+        @if (Model.Role.Length > 0) { <p class="journal-locator">@Model.Role</p> }
+        <h3><a asp-page="/Agent" asp-route-id="@Model.Id">@Model.Name <partial name="_Icon" model="@("arrow-up-right")" /></a></h3>
+        @if (Model.Specialty.Length > 0) { <p class="person-specialty">@Model.Specialty</p> }
+        @if (Model.Phone.Length > 0) { <a href="@Display.PhoneHref(Model.Phone)" class="person-number">@Model.Phone</a> }
+    </div>
+</article>

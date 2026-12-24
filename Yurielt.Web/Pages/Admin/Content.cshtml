@@ -1,0 +1,36 @@
+@page "/admin/content"
+@model Yurielt.Web.Pages.Admin.ContentModel
+@{ ViewData["Title"] = "Тексты сайта"; }
+<div class="page-heading"><h1>Тексты сайта</h1><p>Изменения появятся на публичных страницах после сохранения.</p></div>
+@if (TempData["Message"] is string message) { <p class="notice" role="status">@message</p> }
+<form method="post" class="editor-form">
+    <input type="hidden" asp-for="Input.Revision" />
+    <div asp-validation-summary="All" class="validation"></div>
+    <div class="editor-columns">
+        <div class="editor-column">
+            <section class="panel form-stack" id="home-text" aria-labelledby="home-text-title">
+                <h2 id="home-text-title"><partial name="_Icon" model="@("layout-grid")" /> Первый экран</h2>
+                <label>Регион над заголовком <input asp-for="Input.HeroRegion" maxlength="36" required /></label>
+                <div class="field-grid">
+                    <label>Первая строка заголовка <input asp-for="Input.HeroHeading" maxlength="28" required /></label>
+                    <label>Вторая строка заголовка (необязательно) <input asp-for="Input.HeroAccent" maxlength="28" /></label>
+                </div>
+            </section>
+            <section class="panel form-stack" id="callback-text" aria-labelledby="callback-text-title">
+                <h2 id="callback-text-title"><partial name="_Icon" model="@("phone")" /> Форма обратного звонка</h2>
+                <label>Заголовок формы обратного звонка <input asp-for="Input.CallbackHeading" maxlength="80" required /></label>
+                <label>Текст перед формой <textarea asp-for="Input.CallbackText" rows="3" maxlength="240" required></textarea></label>
+            </section>
+            <section class="panel form-stack" id="about-text" aria-labelledby="about-text-title">
+                <h2 id="about-text-title"><partial name="_Icon" model="@("file-text")" /> Об агентстве</h2>
+                <label>Заголовок страницы <input asp-for="Input.AboutHeading" maxlength="80" required /></label>
+                <label>Описание агентства <textarea asp-for="Input.AboutText" rows="6" maxlength="2000" required></textarea></label>
+            </section>
+        </div>
+        <aside class="panel editor-publish form-stack">
+            <h2>Разделы</h2>
+            <nav class="section-jumps" aria-label="Разделы редактора"><a href="#home-text">Первый экран</a><a href="#callback-text">Форма обратного звонка</a><a href="#about-text">Об агентстве</a></nav>
+            <button type="submit" class="button"><partial name="_Icon" model="@("check")" /> Сохранить тексты</button>
+        </aside>
+    </div>
+</form>

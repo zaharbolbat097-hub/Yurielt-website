@@ -1,0 +1,127 @@
+@page
+@model IndexModel
+@inject AgencyDb Agency
+@{
+    var agents = Agency.Agents.Where(a => a.Published).InTeamOrder().Take(3).ToList();
+    ViewData["ShowsTeamCards"] = agents.Count > 0;
+    var categories = new (PropertyKind Kind, string Label, string Image)[] {
+        (PropertyKind.Apartment, "Квартиры", "apartments"),
+        (PropertyKind.House, "Дома", "houses"),
+        (PropertyKind.Commercial, "Коммерческая недвижимость", "commercial")
+    };
+}
+<section class="cover" aria-labelledby="cover-title" data-cover>
+    <div class="cover-frame">
+        <picture class="cover-art">
+            <source type="image/avif" media="(max-width: 640px)" srcset="@Url.Editorial("cover-house-mobile.avif")" />
+            <source type="image/avif" media="(max-width: 1160px)" srcset="@Url.Editorial("cover-house-medium.avif")" />
+            <source type="image/avif" srcset="@Url.Editorial("cover-house.avif")" />
+            <source media="(max-width: 640px)" srcset="@Url.Editorial("cover-house-mobile.webp")" />
+            <source media="(max-width: 1160px)" srcset="@Url.Editorial("cover-house-medium.webp")" />
+            <img src="@Url.Editorial("cover-house.webp")" width="1920" height="800" fetchpriority="high" alt="Вечерний свет за панорамными окнами дома у леса" />
+        </picture>
+        <template data-cover-interior>
+            <picture class="cover-art">
+                <source media="(max-width: 640px)" srcset="@Url.Editorial("hero-small.webp")" />
+                <img src="@Url.Editorial("hero.webp")" width="1920" height="800" alt="Светлая гостиная с видом на сад" />
+            </picture>
+        </template>
+        <template data-cover-grodno>
+            <picture class="cover-art">
+                <source media="(max-width: 640px)" srcset="@Url.Editorial("neman-cover-mobile.webp")" />
+                <img src="@Url.Editorial("neman-archive-wide.webp")" width="2048" height="870"
+                     srcset="@Url.Editorial("neman-archive-wide.webp") 2048w, @Url.Editorial("neman-archive-hd.webp") 3200w"
+                     sizes="(max-width: 1160px) 1400px, 100vw" alt="Исторический центр Гродно и мост через Неман летом 2007 года" />
+            </picture>
+        </template>
+    </div>
+    <div class="shell cover-layout">
+        <div class="cover-story">
+            <p class="cover-place"><partial name="_Icon" model="@("map-pin")" />@Model.Texts.HeroRegion</p>
+            <h1 class="cover-title" id="cover-title">
+                <span>@Model.Texts.HeroHeading</span>
+                @if (Model.Texts.HeroAccent.Length > 0) { <span>@Model.Texts.HeroAccent</span> }
+            </h1>
+            <a class="cover-link" asp-page="/Catalog">Смотреть каталог <span><partial name="_Icon" model="@("arrow-up-right")" /></span></a>
+        </div>
+        <div class="cover-controls" data-cover-controls hidden role="group" aria-label="Архитектурная серия">
+            <p class="cover-caption" aria-live="polite" aria-atomic="true"><span data-cover-count>01 / 03</span><strong data-cover-caption>Архитектура</strong></p>
+            <button type="button" class="cover-arrow" data-cover-previous aria-label="Предыдущий кадр"><partial name="_Icon" model="@("arrow-left")" /></button>
+            <button type="button" class="cover-arrow" data-cover-next aria-label="Следующий кадр"><partial name="_Icon" model="@("arrow-right")" /></button>
+        </div>
+    </div>
+</section>
+<div class="search-dock" id="search"><div class="shell"><partial name="_Search" model="Model.Search" /></div></div>
+
+<section class="shell folio-section" aria-labelledby="catalog-heading">
+    <header class="folio-heading" data-reveal>
+        <h2 id="catalog-heading">@(Model.Listings.Count > 0 ? "Новые предложения" : "Каталог недвижимости")</h2>
+        <a class="ink-link" asp-page="/Catalog">Весь каталог <partial name="_Icon" model="@("arrow-up-right")" /></a>
+    </header>
+    @if (Model.Listings.Count > 0)
+    {
+        <div class="listing-grid" data-stagger>
+            @foreach (var listing in Model.Listings) { <partial name="_ListingCard" model="listing" /> }
+        </div>
+    }
+    else
+    {
+        <div class="atlas-categories">
+            @foreach (var category in categories)
+            {
+                var size = category.Kind == PropertyKind.Apartment ? "(max-width: 640px) 90vw, 44vw" : "(max-width: 640px) 54vw, 37vw";
+                <a class="atlas-category" asp-page="/Catalog" asp-route-kind="@category.Kind">
+                    <div class="atlas-photo" data-photo-reveal><partial name="_CategoryPhoto" model='(category.Image, size, "low")' /></div>
+                    <div class="atlas-label"><h3>@category.Label</h3><span><partial name="_Icon" model="@("arrow-up-right")" /></span></div>
+                </a>
+            }
+        </div>
+        <p class="folio-availability">Сейчас в каталоге нет опубликованных объектов. <a href="#callback">Запросить подбор <partial name="_Icon" model="@("arrow-right")" /></a></p>
+    }
+</section>
+
+<section class="practice" aria-labelledby="practice-title">
+    <div class="shell practice-inner">
+        <div class="practice-intro" data-reveal>
+            <p class="edition-kicker">Услуги агентства</p>
+            <h2 id="practice-title">Как мы помогаем</h2>
+            <a class="ink-link" asp-page="/About">Об агентстве <partial name="_Icon" model="@("arrow-up-right")" /></a>
+        </div>
+        <div class="practice-index">
+            <details name="practice" open><summary><span class="step-number">01</span>Подбор недвижимости <i aria-hidden="true"></i></summary><p>Расскажите, где хотите жить и на какой бюджет рассчитываете. Подберём варианты в Гродно и области с учётом района, площади и планировки.</p></details>
+            <details name="practice"><summary><span class="step-number">02</span>Организация просмотра <i aria-hidden="true"></i></summary><p>Договоримся с собственником о встрече. Вместе осмотрим жильё и уточним, что входит в стоимость и когда можно переехать.</p></details>
+            <details name="practice"><summary><span class="step-number">03</span>Сопровождение сделки <i aria-hidden="true"></i></summary><p>Объясним, какие документы понадобятся, и поможем согласовать цену, сроки и порядок расчётов.</p></details>
+        </div>
+    </div>
+</section>
+
+<section class="shell folio-section" aria-labelledby="team-heading">
+    @if (agents.Count > 0)
+    {
+        <header class="folio-heading" data-reveal><h2 id="team-heading">Команда «Юриэлт»</h2><a class="ink-link" asp-page="/Team">Вся команда <partial name="_Icon" model="@("arrow-up-right")" /></a></header>
+        <div class="agent-grid" data-stagger>@foreach (var agent in agents) { <partial name="_AgentCard" model="agent" /> }</div>
+    }
+    else
+    {
+        <div class="city-spread">
+            <figure>
+                <div data-photo-reveal><partial name="_GrodnoPhoto" model='("(max-width: 640px) 90vw, 55vw", "lazy")' /></div>
+                <figcaption>Гродно <span>Берег Немана</span></figcaption>
+            </figure>
+            <div class="city-copy" data-reveal><p class="edition-kicker">Команда «Юриэлт»</p>
+                <h2 id="team-heading">Встретимся<br /><em>в Гродно</em></h2>
+                <p>Расскажите о ваших планах по телефону или в одном из наших офисов. Подберём специалиста под вашу задачу.</p>
+                <a class="ink-link" asp-page="/Contacts">Офисы и контакты <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            </div>
+        </div>
+    }
+</section>
+<section class="enquiry-band" id="callback" aria-labelledby="callback-heading">
+    <div class="shell enquiry-inner">
+        <div data-reveal><p class="edition-kicker">Обратный звонок</p><h2 id="callback-heading">@Model.Texts.CallbackHeading</h2><p class="enquiry-desc preserve-lines">@Model.Texts.CallbackText</p></div>
+        <form method="post" asp-page="/Inquiry" class="enquiry-form" data-submit-state>
+            <partial name="_ContactFields" model="@(new InquiryModel.ContactForm())" />
+            <button type="submit" class="button" data-pending-label="Отправляем…"><span>Перезвоните мне</span><partial name="_Icon" model="@("arrow-up-right")" /></button>
+        </form>
+    </div>
+</section>

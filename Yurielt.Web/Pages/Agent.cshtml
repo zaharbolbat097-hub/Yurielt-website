@@ -1,0 +1,55 @@
+@page "/agent/{id:int}"
+@model AgentModel
+@{
+    var agent = Model.Agent;
+    ViewData["Title"] = agent.Name;
+    ViewData["Description"] = $"{agent.Name} — агентство недвижимости «Юриэлт», Гродно. {agent.Role} {agent.Specialty}".Trim();
+}
+<div class="journal-page person-journal shell">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+        <a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" />
+        <a asp-page="/Team">Команда</a><partial name="_Icon" model="@("chevron-right")" />
+        <span aria-current="page">Профиль</span>
+    </nav>
+    <article class="person-spread">
+        <div class="person-cover">
+            @if (agent.PhotoKey.Length > 0)
+            {
+                <img src="/photos/@agent.PhotoKey" srcset="@PhotoPreviews.CardSources(agent.PhotoKey)" alt="@agent.Name" width="540" height="640" fetchpriority="high" />
+            }
+            else
+            {
+                <partial name="_AgentInitials" model="agent.Name" />
+            }
+        </div>
+        <div class="person-bio">
+            @if (agent.Role.Length > 0) { <p class="journal-locator">@agent.Role</p> }
+            <h1>@agent.Name</h1>
+            @if (agent.Specialty.Length > 0) { <p class="person-focus">@agent.Specialty</p> }
+            @if (agent.Biography.Length > 0) { <p class="person-copy preserve-lines">@agent.Biography</p> }
+            <div class="person-contact">
+                @if (agent.Phone.Length > 0)
+                {
+                    <a class="button" href="@Display.PhoneHref(agent.Phone)"><partial name="_Icon" model="@("phone")" /> @agent.Phone</a>
+                }
+                else
+                {
+                    <a class="button" asp-page="/Contacts">Связаться через офис <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                }
+            </div>
+        </div>
+    </article>
+    <section class="person-listings" aria-labelledby="agent-listings">
+        <header class="section-top">
+            <h2 id="agent-listings">Объекты агента</h2>
+            <a class="journal-link" asp-page="/Catalog">Весь каталог <partial name="_Icon" model="@("arrow-up-right")" /></a>
+        </header>
+        @if (Model.Listings.Count == 0) { <p class="person-empty">Сейчас у специалиста нет опубликованных объектов.</p> }
+        else
+        {
+            <div class="listing-grid" data-stagger>
+                @foreach (var listing in Model.Listings) { <partial name="_ListingCard" model="listing" /> }
+            </div>
+        }
+    </section>
+</div>

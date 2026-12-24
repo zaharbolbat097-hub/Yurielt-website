@@ -1,0 +1,27 @@
+@page "/admin/login"
+@using Microsoft.AspNetCore.RateLimiting
+@attribute [EnableRateLimiting("login")]
+@model Yurielt.Web.Pages.Admin.LoginModel
+@{ ViewData["Title"] = "Вход в менеджер сайта"; }
+<section class="admin-signin">
+    <div class="page-heading">
+        <h1>Менеджер сайта</h1>
+        <p>Войдите в рабочее пространство агентства.</p>
+    </div>
+    @if (!Model.Configured)
+    {
+        <div class="notice">Укажите логин и пароль администратора в настройках проекта.</div>
+    }
+    else
+    {
+        <form method="post" class="form-stack">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <label asp-for="Username">Логин</label>
+            <input asp-for="Username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <label asp-for="Password">Пароль</label>
+            <input name="Password" id="Password" required type="password" maxlength="256" autocomplete="current-password" />
+            <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+            <button type="submit" class="button">Войти <partial name="_Icon" model="@("arrow-right")" /></button>
+        </form>
+    }
+</section>

@@ -1,0 +1,62 @@
+@page "/admin"
+@model Yurielt.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Объекты";
+    var stats = new[] {
+        (Status: (ListingStatus?)null, Label: "Все объекты", Icon: "layers", Count: Model.Counts.Values.Sum()),
+        (Status: (ListingStatus?)ListingStatus.Published, Label: "Опубликовано", Icon: "house", Count: Model.Counts.GetValueOrDefault(ListingStatus.Published)),
+        (Status: (ListingStatus?)ListingStatus.Draft, Label: "Черновики", Icon: "file-text", Count: Model.Counts.GetValueOrDefault(ListingStatus.Draft)),
+        (Status: (ListingStatus?)ListingStatus.Archived, Label: "В архиве", Icon: "inbox", Count: Model.Counts.GetValueOrDefault(ListingStatus.Archived))
+    };
+}
+<div class="section-top">
+    <div class="page-heading"><h1>Объекты недвижимости</h1><p>Объявления, цены и публикация в каталоге.</p></div>
+    <a asp-page="/Admin/Listing" class="button"><partial name="_Icon" model="@("plus")" /> Добавить объект</a>
+</div>
+@if (TempData["Message"] is string message) { <p class="notice" role="status">@message</p> }
+<nav class="workspace-counts" aria-label="Статусы объектов">
+    @foreach (var stat in stats)
+    {
+        <a asp-page="/Admin/Index" asp-route-status="@stat.Status" aria-current="@(Model.Status == stat.Status ? "true" : null)">
+            <span class="stat-header"><span>@stat.Label</span><partial name="_Icon" model="stat.Icon" /></span>
+            <strong>@stat.Count</strong>
+        </a>
+    }
+</nav>
+<section class="workspace-results" aria-labelledby="results-heading" data-filter-zone>
+    <header class="table-controls">
+        <h2 id="results-heading">Список объектов <span class="count-label">@Model.Listings.Count</span></h2>
+        @if (Model.Listings.Count > 0) { <partial name="_TableSearch" model="@("Найти объект")" /> }
+    </header>
+    @if (Model.Listings.Count == 0)
+    {
+        <div class="empty admin-empty"><span class="empty-icon"><partial name="_Icon" model="@("house")" /></span>
+        @if (Model.Status.HasValue) {
+            <div><h3>Объявлений с этим статусом пока нет</h3><a asp-page="/Admin/Index">Все объекты</a></div>
+        } else {
+            <div><h3>Пока нет объектов</h3><p>Добавьте первое объявление с фотографиями и ценой.</p></div>
+        }
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table workspace-listings" role="table" aria-label="Объявления">
+                <thead><tr><th scope="col">Объявление</th><th scope="col">Населённый пункт</th><th scope="col">Статус</th><th scope="col">Цена</th><th scope="col" aria-label="Действия"></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Listings)
+                    {
+                        <tr data-filter-row>
+                            <td><strong>@item.Title</strong><span class="table-secondary">№@item.Id · @Display.Kind(item.Kind) · @Display.DealName(item.Deal)</span></td>
+                            <td data-label="Населённый пункт">@item.Settlement.Name</td>
+                            <td data-label="Статус"><span class="status-chip @(item.Status == ListingStatus.Published ? "status-live" : "")">@Display.Status(item.Status)</span></td>
+                            <td class="table-price" data-label="Цена">@Display.Price(item)</td>
+                            <td class="table-action"><a asp-page="/Admin/Listing" asp-route-id="@item.Id" aria-label="Редактировать объект @item.Title">Редактировать <partial name="_Icon" model="@("chevron-right")" /></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p data-filter-note hidden class="filter-note" role="status"></p>
+    }
+</section>

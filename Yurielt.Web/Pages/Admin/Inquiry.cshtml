@@ -1,0 +1,31 @@
+@page "/admin/inquiry/{id:int}"
+@model Yurielt.Web.Pages.Admin.InquiryModel
+@{ ViewData["Title"] = $"Заявка №{Model.Item.Id}"; }
+<a class="text-link admin-back" asp-page="/Admin/Inquiries"><partial name="_Icon" model="@("arrow-left")" /> Все заявки</a>
+<div class="page-heading"><h1>Заявка №@Model.Item.Id</h1><p>@(Model.Item.Kind == InquiryKind.Viewing ? "Просмотр объекта" : "Обращение собственника")</p></div>
+@if (TempData["Message"] is string message) { <p class="notice" role="status">@message</p> }
+<div class="editor-columns">
+    <section class="panel" aria-labelledby="client-title">
+        <h2 id="client-title"><partial name="_Icon" model="@("user-round")" /> Обращение клиента</h2>
+        <dl class="facts">
+            <div><dt>Имя</dt><dd>@Model.Item.Name</dd></div>
+            <div><dt>Телефон</dt><dd><a href="@Display.PhoneHref(Model.Item.Phone)">@Model.Item.Phone</a></dd></div>
+            @if (Model.Item.ListingId.HasValue)
+            {
+                <div><dt>Объект</dt><dd><a asp-page="/Object" asp-route-id="@Model.Item.ListingId" asp-route-preview="true">@Model.Item.ListingTitle</a></dd></div>
+            }
+            <div><dt>Получена</dt><dd>@Display.Date(Model.Item.CreatedAt)</dd></div>
+            <div><dt>Telegram</dt><dd>@Model.DeliveryLabel</dd></div>
+        </dl>
+    </section>
+    <form method="post" class="panel form-stack editor-publish" aria-labelledby="processing-title">
+        <h2 id="processing-title">Обработка заявки</h2>
+        <label>Статус <select name="status">
+            @foreach (var status in Yurielt.Web.Pages.Admin.InquiryModel.Statuses)
+            {
+                <option value="@status" selected="@(status == Model.Item.Status)">@status</option>
+            }
+        </select></label>
+        <button type="submit" class="button"><partial name="_Icon" model="@("check")" /> Сохранить</button>
+    </form>
+</div>

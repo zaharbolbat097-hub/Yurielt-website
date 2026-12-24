@@ -1,0 +1,97 @@
+@page "/object/{id:int}"
+@model ObjectModel
+@{
+    var listing = Model.Listing;
+    var address = string.IsNullOrWhiteSpace(listing.Address) ? listing.Settlement.Name : $"{listing.Settlement.Name}, {listing.Address}";
+    ViewData["Title"] = listing.Title;
+    ViewData["Description"] = $"{Display.DealName(listing.Deal)} · {Display.Kind(listing.Kind)} · {address}. {Display.Price(listing)}.";
+    ViewData["NoIndex"] = Model.Preview;
+}
+<article class="shell page-section object-page" data-open-property="@listing.Id">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+        <a asp-page="/Index">Главная</a><partial name="_Icon" model="@("chevron-right")" />
+        <a asp-page="/Catalog" asp-route-mode="@Display.Mode(listing.Deal)">Каталог</a><partial name="_Icon" model="@("chevron-right")" />
+        <span aria-current="page">@Display.Kind(listing.Kind)</span>
+    </nav>
+    @if (Model.Preview) { <p class="notice">Предпросмотр для администратора</p> }
+    <div class="property-spread">
+        <header class="property-titleplate">
+            <p class="eyebrow"><span class="collection-rule" aria-hidden="true"></span>@Display.DealName(listing.Deal) · @Display.Kind(listing.Kind)</p>
+            <h1>@listing.Title</h1>
+            <p class="object-address"><partial name="_Icon" model="@("map-pin")" />@address</p>
+            <div class="property-quote">
+                <p class="eyebrow">Стоимость</p>
+                <strong class="detail-price">@Display.Price(listing)</strong>
+                @if (!Model.Preview)
+                {
+                    <a class="button light" href="#viewing">Записаться на просмотр <partial name="_Icon" model="@("arrow-up-right")" /></a>
+                }
+            </div>
+        </header>
+        <partial name="_Gallery" model="listing" />
+    </div>
+
+    <div class="property-dossier">
+        <div class="property-narrative">
+            <section class="property-chapter" data-reveal>
+                <h2>Об объекте</h2>
+                <p class="preserve-lines">@listing.Description</p>
+            </section>
+            <section class="property-chapter object-location" data-reveal>
+                <h2>Расположение</h2>
+                <p>@address</p>
+                <a class="line-link" href="https://yandex.by/maps/?text=@Uri.EscapeDataString(address)">Посмотреть на карте <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            </section>
+        </div>
+        <aside class="property-facts" aria-labelledby="facts-heading">
+            <h2 id="facts-heading">Характеристики</h2>
+            <dl class="facts">
+                <div><dt>Тип объекта</dt><dd>@Display.Kind(listing.Kind)</dd></div>
+                @if (listing.Area is { } area) { <div><dt>Площадь</dt><dd>@area.ToString("0.#") м²</dd></div> }
+                @if (listing.Rooms is { } rooms) { <div><dt>Комнаты</dt><dd>@rooms</dd></div> }
+                @if (!string.IsNullOrWhiteSpace(listing.Floor)) { <div><dt>Этаж / этажность</dt><dd>@listing.Floor</dd></div> }
+            </dl>
+            @if (listing.Agent is { Published: true } agent)
+            {
+                <div class="contact-agent">
+                    @if (agent.PhotoKey.Length > 0) { <img src="/photos/@(agent.PhotoKey)?size=thumb" alt="" width="62" height="76" loading="lazy" decoding="async" /> }
+                    <div class="contact-agent-text">
+                        <p class="eyebrow">Ответственный агент</p>
+                        <a asp-page="/Agent" asp-route-id="@agent.Id"><strong>@agent.Name</strong></a>
+                        @if (agent.Role.Length > 0) { <p>@agent.Role</p> }
+                        @if (agent.Phone.Length > 0) { <a href="@Display.PhoneHref(agent.Phone)" class="agent-call"><partial name="_Icon" model="@("phone")" /> @agent.Phone</a> }
+                    </div>
+                </div>
+            }
+        </aside>
+    </div>
+    @if (!Model.Preview)
+    {
+        <section class="section" id="viewing" aria-labelledby="viewing-heading">
+            <div class="callback-panel" data-reveal>
+                <div class="callback-copy">
+                    <p class="eyebrow">Запись на просмотр</p>
+                    <h2 id="viewing-heading">Посмотреть объект</h2>
+                    <p>Оставьте контакты, чтобы договориться о времени.</p>
+                </div>
+                <form method="post" asp-page="/Inquiry" class="callback" data-submit-state>
+                    <input type="hidden" name="ListingId" value="@listing.Id" />
+                    <partial name="_ContactFields" model="@(new InquiryModel.ContactForm())" />
+                    <button type="submit" class="button light" data-pending-label="Отправляем…"><span>Записаться</span> <partial name="_Icon" model="@("arrow-up-right")" /></button>
+                </form>
+            </div>
+        </section>
+    }
+    @if (Model.Related.Count > 0)
+    {
+        <section class="section" aria-labelledby="related-heading">
+            <header class="section-top" data-reveal>
+                <h2 id="related-heading">Похожие предложения</h2>
+                <a class="line-link" asp-page="/Catalog" asp-route-mode="@Display.Mode(listing.Deal)" asp-route-kind="@listing.Kind">В каталог <partial name="_Icon" model="@("arrow-up-right")" /></a>
+            </header>
+            <div class="listing-grid" data-stagger>
+                @foreach (var related in Model.Related) { <partial name="_ListingCard" model="related" /> }
+            </div>
+        </section>
+    }
+</article>
