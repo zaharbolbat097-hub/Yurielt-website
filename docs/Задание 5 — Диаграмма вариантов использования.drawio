@@ -22,9 +22,6 @@
         <mxCell id="admin-label" vertex="1" parent="admin" value="Администратор" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=text;strokeColor=none;fillColor=none;">
           <mxGeometry x="-47" y="62" width="124" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="user_guest" edge="1" source="user" target="guest" parent="1" value="" style="noEdgeStyle=1;rounded=0;exitX=0.5;exitY=-0.15;exitPerimeter=0;entryX=0.5;entryY=1.43;entryPerimeter=0;strokeColor=#000000;strokeWidth=1.13;startArrow=none;endArrow=block;endFill=0;endSize=8;dashed=0;dashPattern=3 3;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="register" vertex="1" parent="1" value="Регистрация" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=ellipse;">
           <mxGeometry x="244" y="15" width="192" height="62" as="geometry" />
         </mxCell>
@@ -139,14 +136,6 @@
         <mxCell id="user_account" edge="1" source="user" target="account" parent="1" value="" style="noEdgeStyle=1;rounded=0;exitX=1;exitY=0.3333333333333333;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#000000;strokeWidth=1.13;startArrow=none;endArrow=none;endFill=0;endSize=8;dashed=0;dashPattern=3 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="noteaccount" vertex="1" parent="1" value="Доступно&#10;после&#10;авторизации" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=note;spacingTop=14;spacingRight=6;fontSize=13;">
-          <mxGeometry x="117" y="564" width="86" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="anchoraccount" edge="1" parent="1" source="noteaccount" target="user_account" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0.5;endArrow=none;dashed=1;dashPattern=3 3;strokeColor=#000000;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="160" y="681" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="profile" vertex="1" parent="1" value="Просмотр профиля" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=ellipse;">
           <mxGeometry x="559" y="538" width="192" height="62" as="geometry" />
         </mxCell>
@@ -248,14 +237,6 @@
         </mxCell>
         <mxCell id="admin_panel" edge="1" source="admin" target="panel" parent="1" value="" style="noEdgeStyle=1;rounded=0;exitX=1;exitY=0.3333333333333333;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#000000;strokeWidth=1.13;startArrow=none;endArrow=none;endFill=0;endSize=8;dashed=0;dashPattern=3 3;">
           <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="notepanel" vertex="1" parent="1" value="Доступно&#10;после&#10;авторизации" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=note;spacingTop=14;spacingRight=6;fontSize=13;">
-          <mxGeometry x="117" y="1068" width="86" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="anchorpanel" edge="1" parent="1" source="notepanel" target="admin_panel" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0.5;endArrow=none;dashed=1;dashPattern=3 3;strokeColor=#000000;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="160" y="1185" as="targetPoint" />
-          </mxGeometry>
         </mxCell>
         <mxCell id="listings" vertex="1" parent="1" value="Работа с объявлениями" style="fontFamily=Arial;fontSize=14.4;fontColor=#000000;strokeColor=#000000;strokeWidth=1.15;fillColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;html=0;shape=ellipse;">
           <mxGeometry x="559" y="929" width="192" height="62" as="geometry" />
